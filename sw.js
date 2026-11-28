@@ -1,4 +1,5 @@
-const CACHE = 'maestro-v14';
+const CACHE = 'maestro-v15';
+const VOICE = 'maestro-voice';
 const META = 'maestro-meta';
 const META_KEY = 'https://maestro.invalid/mz-names';
 
@@ -11,7 +12,7 @@ self.addEventListener('install', () => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n !== CACHE && n !== META).map((n) => caches.delete(n)));
+    await Promise.all(names.filter((n) => n !== CACHE && n !== META && n !== VOICE).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -76,7 +77,7 @@ self.addEventListener('push', (event) => {
       from = String((m.message || '').split('|')[0] || '').trim().toLowerCase();
       if (!names[from]) return quiet();
       title = names[from];
-      body = '🎵 ' + (m.title || '');
+      body = /^vn:\d+$/.test(String(m.title || '')) ? '🎤 ' + (L.vn || '') : '🎵 ' + (m.title || '');
     } else {
       let p = null;
       try { p = JSON.parse(m.message); } catch (e) {}
@@ -88,7 +89,7 @@ self.addEventListener('push', (event) => {
       } else if (p.k === 'acc') {
         title = p.n || from;
         body = (p.n || from) + ' ' + (L.acc || '');
-      } else if (p.k === 'rej') {
+      } else if (p.k === 'rej' || p.k === 'del') {
         return quiet();
       } else {
         if (!names[from]) return quiet();
