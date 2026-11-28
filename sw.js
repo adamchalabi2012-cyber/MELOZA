@@ -71,6 +71,8 @@ self.addEventListener('push', (event) => {
     let title = '', body = '', from = '';
     if (m.attachment) {
       if (m.message === 'cover') return quiet();
+      const pp = String(m.message || '').split('|');
+      if (pp.length >= 6 && pp[4] !== '1') return quiet();
       from = String((m.message || '').split('|')[0] || '').trim().toLowerCase();
       if (!names[from]) return quiet();
       title = names[from];
