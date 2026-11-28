@@ -1,7 +1,8 @@
-const CACHE = 'maestro-v15';
+const CACHE = 'maestro-v16';
 const META = 'maestro-meta';
 const VOICE = 'maestro-voice'; // التسجيلات الصوتية المحفوظة على الجهاز
 const META_KEY = 'https://maestro.invalid/mz-names';
+const NET_WAIT = 2500; // أقصى انتظار للإنترنت قبل استخدام النسخة المحفوظة (يمنع تأخّر فتح التطبيق)
 
 // يفعّل النسخة الجديدة فوراً دون انتظار إغلاق الصفحات
 self.addEventListener('install', () => {
@@ -17,23 +18,24 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-// يجلب النسخة الأحدث من الإنترنت أولاً، ويستخدم المحفوظة فقط عند عدم وجود اتصال
+// الأحدث من الإنترنت أولاً، لكن إن تأخّر الاتصال أكثر من NET_WAIT تُعرض النسخة المحفوظة فوراً
+// ويستمر التحديث في الخلفية ليُستعمل في المرة القادمة
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
-    try {
-      const res = await fetch(req, { cache: 'no-cache' });
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-      }
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(req);
+    const net = fetch(req, { cache: 'no-cache' }).then((res) => {
+      if (res.ok) cache.put(req, res.clone()).catch(() => {});
       return res;
-    } catch (err) {
-      const cached = await caches.match(req);
-      if (cached) return cached;
-      throw err;
-    }
+    });
+    if (!cached) return net;
+    event.waitUntil(net.catch(() => {}));
+    return Promise.race([
+      net.catch(() => cached),
+      new Promise((r) => setTimeout(() => r(cached), NET_WAIT))
+    ]);
   })());
 });
 
