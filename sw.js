@@ -1,6 +1,6 @@
 const CACHE = 'maestro-v15';
-const VOICE = 'maestro-voice';
 const META = 'maestro-meta';
+const VOICE = 'maestro-voice'; // التسجيلات الصوتية المحفوظة على الجهاز
 const META_KEY = 'https://maestro.invalid/mz-names';
 
 // يفعّل النسخة الجديدة فوراً دون انتظار إغلاق الصفحات
@@ -8,7 +8,7 @@ self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
-// يحذف كل النسخ المحفوظة القديمة (لا يمسّ الأغاني، فهي محفوظة في مكان آخر)
+// يحذف النسخ المحفوظة القديمة فقط (لا يمسّ الأغاني ولا التسجيلات الصوتية)
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
@@ -77,7 +77,7 @@ self.addEventListener('push', (event) => {
       from = String((m.message || '').split('|')[0] || '').trim().toLowerCase();
       if (!names[from]) return quiet();
       title = names[from];
-      body = /^vn:\d+$/.test(String(m.title || '')) ? '🎤 ' + (L.vn || '') : '🎵 ' + (m.title || '');
+      body = '🎵 ' + (m.title || '');
     } else {
       let p = null;
       try { p = JSON.parse(m.message); } catch (e) {}
@@ -89,7 +89,7 @@ self.addEventListener('push', (event) => {
       } else if (p.k === 'acc') {
         title = p.n || from;
         body = (p.n || from) + ' ' + (L.acc || '');
-      } else if (p.k === 'rej' || p.k === 'del') {
+      } else if (p.k === 'rej') {
         return quiet();
       } else {
         if (!names[from]) return quiet();
