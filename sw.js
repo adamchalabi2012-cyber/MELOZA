@@ -99,6 +99,8 @@ self.addEventListener('push', (event) => {
         return quiet();
       } else if (p.k === 'rej') {
         return quiet();
+      } else if (p.k === 'hb' || p.k === 'rc') {
+        return quiet();
       } else {
         if (!names[from]) return quiet();
         title = names[from];
