@@ -1,4 +1,4 @@
-const CACHE = 'maestro-v19';
+const CACHE = 'maestro-v20';
 const META = 'maestro-meta';
 const VOICE = 'maestro-voice'; // التسجيلات الصوتية المحفوظة على الجهاز
 const META_KEY = 'https://maestro.invalid/mz-names';
