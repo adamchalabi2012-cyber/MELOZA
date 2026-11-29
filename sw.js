@@ -1,4 +1,4 @@
-const CACHE = 'maestro-v16';
+const CACHE = 'maestro-v18';
 const META = 'maestro-meta';
 const VOICE = 'maestro-voice'; // التسجيلات الصوتية المحفوظة على الجهاز
 const META_KEY = 'https://maestro.invalid/mz-names';
@@ -91,6 +91,10 @@ self.addEventListener('push', (event) => {
       } else if (p.k === 'acc') {
         title = p.n || from;
         body = (p.n || from) + ' ' + (L.acc || '');
+      } else if (p.k === 'call') {
+        if (p.a !== 'offer' || Date.now() - (p.ts || 0) > 60000) return quiet();
+        title = names[from] || p.n || from;
+        body = '📞 ' + (L.call || 'مكالمة صوتية واردة');
       } else if (p.k === 'rej') {
         return quiet();
       } else {
