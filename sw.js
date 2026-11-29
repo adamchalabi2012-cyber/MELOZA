@@ -92,9 +92,9 @@ self.addEventListener('push', (event) => {
         title = p.n || from;
         body = (p.n || from) + ' ' + (L.acc || '');
       } else if (p.k === 'call') {
-        if (p.a !== 'offer' || Date.now() - (p.ts || 0) > 60000) return quiet();
+        if (p.a !== 'ring' || Date.now() - (p.ts || 0) > 60000) return quiet();
         title = names[from] || p.n || from;
-        body = '📞 ' + (L.call || 'مكالمة صوتية واردة');
+        body = (p.v ? '📹 ' : '📞 ') + (L.call || 'مكالمة واردة');
       } else if (p.k === 'prof') {
         return quiet();
       } else if (p.k === 'rej') {
