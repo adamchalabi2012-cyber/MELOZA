@@ -50,7 +50,7 @@ async function readMeta() {
 
 // يعرض إشعاراً ثم يغلقه فوراً (المتصفح يشترط إشعاراً مع كل push)
 async function quiet() {
-  await self.registration.showNotification('Maestro', { tag: 'mz-quiet', silent: true });
+  await self.registration.showNotification('MELOZA', { tag: 'mz-quiet', silent: true });
   const list = await self.registration.getNotifications({ tag: 'mz-quiet' });
   list.forEach((n) => n.close());
 }
@@ -68,7 +68,7 @@ self.addEventListener('push', (event) => {
     const m = d.message || {};
 
     if (d.event !== 'message' || !m.id) {
-      return self.registration.showNotification('Maestro', { body: L.exp || '', tag: 'mz-exp' });
+      return self.registration.showNotification('MELOZA', { body: L.exp || '', tag: 'mz-exp' });
     }
 
     let title = '', body = '', from = '';
